@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IsabelShop - Tu Tienda Online</title>
+    <style>
+        :root {
+            --primary: #00FFFF; /* Color Isabelshop */
+            --secondary: #008080; /* Color Amazon */
+            --light: #008080; /* CORREGIDO: Gris claro para mejorar el contraste y legibilidad */
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        /* --- HEADER Y NAVEGACIÓN --- */
+        header {
+            background-color: var(--secondary);
+            color: black;
+            padding: 10px 20px;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .sub-bar {
+            background-color: var(--primary);
+            padding: 8px 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        /* --- PRODUCTOS --- */
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card-producto {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-producto img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background: #eee;
+            border-radius: 4px;
+        }
+
+        .card-producto h3 {
+            font-size: 16px;
+            margin: 10px 0;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        .precio {
+            font-size: 20px;
+            font-weight: bold;
+            color: #b12704; /* Rojo Amazon */
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: var(--primary);
+            border: 1px solid #d8cd43;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #e6da39;
+        }
+
+        /* --- MODALES Y VISTAS OCULTAS --- */
+        .vista {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .vista.activa {
+            display: block;
+        }
+
+        /* --- FORMS --- */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* --- CARRITO Y TABLAS --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #f2f2f2;
+        }
+
+        .metodo-pago-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 15px;
+            background: #fafafa;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo" onclick="mostrarVista('tienda')">MercadoAmazon</a>
+            <nav>
+                <a onclick="mostrarVista('tienda')">Inicio</a>
+                <a onclick="mostrarVista('carrito')">Carrito (<span id="count-carrito">0</span>)</a>
+                <span id="nav-usuario">
+                    <a onclick="mostrarVista('auth')">Iniciar Sesión / Registro</a>
+                </span>
+                <a onclick="mostrarVista('admin')" style="background: #444; padding: 5px 10px; border-radius: 3px;">Panel Dueño</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="sub-bar" id="bienvenida-bar">
+        ¡Bienvenido! Inicia sesión para poder realizar compras.
+    </div>
+
+    <div class="container">
+
+        <div id="vista-tienda" class="vista activa">
+            <h2 class="section-title">Tecnología</h2>
+            <div class="grid-productos" id="productos-tecnologia"></div>
+
+            <h2 class="section-title">Productos Domésticos / Hogar</h2>
+            <div class="grid-productos" id="productos-hogar"></div>
+        </div>
+
+        <div id="vista-auth" class="vista">
+            <h2>Ingresar a tu Cuenta</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <div>
+                    <h3>Iniciar Sesión</h3>
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="login-email" value="usuario@correo.com">
+                    </div>
+                    <button onclick="login()">Entrar</button>
+                </div>
+                <div style="border-left: 1px solid #ddd; padding-left: 40px;">
+                    <h3>Crear Cuenta</h3>
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="reg-nombre">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="reg-email">
+                    </div>
+                    <button onclick="registrar()">Registrarse e Iniciar Sesión</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="vista-carrito" class="vista">
+            <h2>Tu Carrito de Compras</h2>
+            <div id="carrito-vacio">El carrito está vacío.</div>
+            <div id="carrito-con-items" style="display:none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-carrito">
+                        </tbody>
+                </table>
+                <h3 style="text-align: right; margin-top: 20px;">Total: $<span id="total-precio">0</span></h3>
+
+                <div class="metodo-pago-box">
+                    <h3>Selecciona tu Medio de Pago</h3>
+                    <div class="form-group">
+                        <select id="metodo-pago" onchange="cambiarMetodoPago()">
+                            <option value="Tarjeta">Tarjeta de Crédito / Débito</option>
+                            <option value="Oxxo">Pago en Efectivo (OXXO)</option>
+                            <option value="Transferencia">Transferencia Interbancaria (SPEI)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="detalles-pago">
+                        <div class="form-group">
+                            <label>Número de Tarjeta</label>
+                            <input type="text" placeholder="ffff-ffff-ffff-ffff">
+                        </div>
+                    </div>
+                </div>
+
+
+                <button onclick="procesarCompra()" style="background-color: #218838; color: white; border: none; margin-top: 20px; font-size: 18px;">
+                    Finalizar Compra
+                </button>
+            </div>
+        </div>
+
+        <div id="vista-admin" class="vista">
+            <h2>Panel de Control del Dueño (Registro de Ventas)</h2>
+            <p>Aquí puedes monitorear en tiempo real las compras realizadas por los usuarios.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Venta</th>
+                        <th>Cliente</th>
+                        <th>Productos Comprados</th>
+                        <th>Total Pagado</th>
+                        <th>Método de Pago</th>
+                        <th>Fecha/Hora</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-ventas-admin">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #888;">No se han registrado ventas aún.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DATOS SIMULADA (21 PRODUCTOS EN TOTAL) ---
+        const productos = [
+            // Originales Tecnología
+            { id: 1, nombre: "Smartphone Pro de 128GB", precio: 8999, categoria: "tecnologia", img: "📱" },
+            { id: 2, nombre: "Laptop Gamer Core i7", precio: 18500, categoria: "tecnologia", img: "💻" },
+            { id: 3, nombre: "Audífonos Inalámbricos Bluetooth", precio: 1200, categoria: "tecnologia", img: "🎧" },
+            // Originales Hogar
+            { id: 4, nombre: "Cafetera Expreso Automática", precio: 3400, categoria: "hogar", img: "☕" },
+            { id: 5, nombre: "Licuadora de Alta Potencia", precio: 950, categoria: "hogar", img: "🥤" },
+            { id: 6, nombre: "Juego de Sarténes Antiadherentes", precio: 1500, categoria: "hogar", img: "🍳" },
+            
+            // NUEVOS PRODUCTOS - TECNOLOGÍA
+            { id: 7, nombre: "Smartwatch Deportivo Sumergible", precio: 2499, categoria: "tecnologia", img: "⌚" },
+            { id: 8, nombre: "Cámara Réflex Profesional 24MP", precio: 13999, categoria: "tecnologia", img: "📷" },
+            { id: 9, nombre: "Consola de Videojuegos Next-Gen", precio: 11499, categoria: "tecnologia", img: "🎮" },
+            { id: 10, nombre: "Tableta Gráfica para Dibujo", precio: 3200, categoria: "tecnologia", img: "✍️" },
+            { id: 11, nombre: "Teclado Mecánico RGB Gamer", precio: 1450, categoria: "tecnologia", img: "⌨️" },
+            { id: 12, nombre: "Bocina Inteligente con Asistente", precio: 999, categoria: "tecnologia", img: "🔊" },
+            { id: 13, nombre: "Monitor Curvo de 27 Pulgadas UHD", precio: 5600, categoria: "tecnologia", img: "🖥️" },
+            { id: 14, nombre: "Disco Duro Externo de 2TB SSD", precio: 2100, categoria: "tecnologia", img: "💽" },
+            
+            // NUEVOS PRODUCTOS - HOGAR
+            { id: 15, nombre: "Aspiradora Robot Inteligente", precio: 4800, categoria: "hogar", img: "🧹" },
+            { id: 16, nombre: "Lámpara de Escritorio LED Regulable", precio: 450, categoria: "hogar", img: "💡" },
+            { id: 17, nombre: "Horno de Microondas Digital 1.1 p³", precio: 2899, categoria: "hogar", img: "📟" },
+            { id: 18, nombre: "Sofá Cama Confort de 3 Plazas", precio: 7500, categoria: "hogar", img: "🛋️" },
+            { id: 19, nombre: "Planta Decorativa Artificial", precio: 350, categoria: "hogar", img: "🪴" },
+            { id: 20, nombre: "Juego de Cuchillos de Cocina Premium", precio: 1100, categoria: "hogar", img: "🔪" },
+            { id: 21, nombre: "Organizador de Ropa de 5 Niveles", precio: 680, categoria: "hogar", img: "👔" }
+        ];
+
+        let usuarioLogueado = null;
+        let carrito = [];
+        let registroVentas = []; // Base de datos de ventas para el administrador
+
+        // --- INICIALIZACIÓN ---
+        window.onload = function() {
+            renderizarProductos();
+        };
+
+        function renderizarProductos() {
+            const containerTecno = document.getElementById('productos-tecnologia');
+            const containerHogar = document.getElementById('productos-hogar');
+
+            // Limpiar contenedores antes de renderizar
+            containerTecno.innerHTML = "";
+            containerHogar.innerHTML = "";
+
+            productos.forEach(p => {
+                const html = `
+                    <div class="card-producto">
+                        <div style="font-size: 60px; text-align: center; padding: 10px; background: #eee; border-radius: 4px;">${p.img}</div>
+                        <h3>${p.nombre}</h3>
+                        <div class="precio">$${p.precio.toLocaleString()}</div>
+                        <button onclick="agregarAlCarrito(${p.id})">Agregar al carrito</button>
+                    </div>
+                `;
+                if(p.categoria === 'tecnologia') containerTecno.innerHTML += html;
+                else containerHogar.innerHTML += html;
+            });
+        }
+
+        // --- NAVEGACIÓN ---
+        function mostrarVista(vistaId) {
+            document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+            document.getElementById(`vista-${vistaId}`).classList.add('activa');
+        }
+
+        // --- AUTENTICACIÓN ---
+        function login() {
+            const email = document.getElementById('login-email').value;
+            if(email) {
+                usuarioLogueado = { nombre: "Usuario Demo", email: email };
+                actualizarInterfazUsuario();
+            }
+        }
+
+        function registrar() {
+            const nombre = document.getElementById('reg-nombre').value;
+            const email = document.getElementById('reg-email').value;
+            if(nombre && email) {
+                usuarioLogueado = { nombre: nombre, email: email };
+                actualizarInterfazUsuario();
+            } else {
+                alert("Por favor llena todos los campos");
+            }
+        }
+
+        function actualizarInterfazUsuario() {
+            if(usuarioLogueado) {
+                document.getElementById('nav-usuario').innerHTML = `<span>Hola, <b>${usuarioLogueado.nombre}</b></span> | <a onclick="logout()">Cerrar Sesión</a>`;
+                document.getElementById('bienvenida-bar').innerText = `Sesión activa como: ${usuarioLogueado.email}`;
+                mostrarVista('tienda');
+            }
+        }
+
+        function logout() {
+            usuarioLogueado = null;
+            carrito = [];
+            actualizarContadorCarrito();
+            document.getElementById('nav-usuario').innerHTML = `<a onclick="mostrarVista('auth')">Iniciar Sesión / Registro</a>`;
+            document.getElementById('bienvenida-bar').innerText = `¡Bienvenido! Inicia sesión para poder realizar compras.`;
+            mostrarVista('tienda');
+        }
+
+        // --- CARRITO DE COMPRAS ---
+        function agregarAlCarrito(idProducto) {
+            const producto = productos.find(p => p.id === idProducto);
+            carrito.push(producto);
+            actualizarContadorCarrito();
+            alert(`${producto.nombre} agregado al carrito.`);
+        }
+
+        function actualizarContadorCarrito() {
+            document.getElementById('count-carrito').innerText = carrito.length;
+            actualizarVistaCarrito();
+        }
+
+        function actualizarVistaCarrito() {
+            const vacioDiv = document.getElementById('carrito-vacio');
+            const conItemsDiv = document.getElementById('carrito-con-items');
+            const tabla = document.getElementById('tabla-carrito');
+            const totalSpan = document.getElementById('total-precio');
+
+            if(carrito.length === 0) {
+                vacioDiv.style.display = "block";
+                conItemsDiv.style.display = "none";
+                return;
+            }
+
+            vacioDiv.style.display = "none";
+            conItemsDiv.style.display = "block";
+            tabla.innerHTML = "";
+
+            let total = 0;
+            carrito.forEach((item, index) => {
+                total += item.precio;
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${item.nombre}</td>
+                        <td>$${item.precio.toLocaleString()}</td>
+                        <td><button onclick="eliminarDelCarrito(${index})" style="background:#ff4d4d; color:white; border:none; width:auto; padding:5px 10px; border-radius: 3px;">Eliminar</button></td>
+                    </tr>
+                `;
+            });
+            totalSpan.innerText = total.toLocaleString();
+        }
+
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            actualizarContadorCarrito();
+        }
+
+        // --- CAMBIAR MÉTODO DE PAGO EN LA VISTA ---
+        function cambiarMetodoPago() {
+            const metodo = document.getElementById('metodo-pago').value;
+            const contenedorDetalles = document.getElementById('detalles-pago');
+
+            if(metodo === 'Tarjeta') {
+                contenedorDetalles.innerHTML = `
+                    <div class="form-group">
+                        <label>Número de Tarjeta</label>
+                        <input type="text" placeholder="4152-xxxx-xxxx-xxxx">
+                    </div>
+                `;
+            } else if(metodo === 'Oxxo') {
+                contenedorDetalles.innerHTML = `<p style="color:#e67e22; font-weight:bold;">Se generará una orden con código de barras para pagar en caja de OXXO.</p>`;
+            } else {
+                contenedorDetalles.innerHTML = `<p style="color:#2980b9; font-weight:bold;">Se te proporcionará una CLABE interbancaria para transferir desde tu banca móvil.</p>`;
+            }
+        }
+
+        // --- PROCESAR LA COMPRA (CHECKOUT) ---
+        function procesarCompra() {
+            // Regla: Debe estar logueado
+            if(!usuarioLogueado) {
+                alert("⚠️ Debes iniciar sesión o crearte una cuenta para poder finalizar tu compra.");
+                mostrarVista('auth');
+                return;
+            }
+
+            const metodo = document.getElementById('metodo-pago').value;
+            const totalCompra = carrito.reduce((sum, item) => sum + item.precio, 0);
+            const listaProductosNombres = carrito.map(item => item.nombre).join(', ');
+
+            // Crear objeto de venta para el panel del administrador
+            const nuevaVenta = {
+                id: 'REF-' + Math.floor(Math.random() * 90000 + 10000),
+                cliente: usuarioLogueado.nombre + ` (${usuarioLogueado.email})`,
+                productos: listaProductosNombres,
+                total: totalCompra,
+                metodoPago: metodo,
+                fecha: new Date().toLocaleString()
+            };
+
+            // Guardar en el historial global de ventas (Simulado)
+            registroVentas.push(nuevaVenta);
+
+            // Actualizar tabla del dueño
+            actualizarTablaAdmin();
+
+            // Éxito y Limpieza
+            alert(`🎉 ¡Compra exitosa!\nMétodo: ${metodo}\nTotal: $${totalCompra.toLocaleString()}\nGracias por tu compra.`);
+            carrito = [];
+            actualizarContadorCarrito();
+            mostrarVista('tienda');
+        }
+
+        // --- PANEL DE CONTROL (DUEÑO) ---
+        function actualizarTablaAdmin() {
+            const tbody = document.getElementById('tabla-ventas-admin');
+            tbody.innerHTML = "";
+
+            if(registroVentas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #888;">No se han registrado ventas aún.</td></tr>`;
+                return;
+            }
+
+            registroVentas.forEach(v => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${v.id}</b></td>
+                        <td>${v.cliente}</td>
+                        <td>${v.productos}</td>
+                        <td style="color:green; font-weight:bold;">$${v.total.toLocaleString()}</td>
+                        <td><span style="background:#eee; padding:3px 7px; border-radius:3px;">${v.metodoPago}</span></td>
+                        <td><small>${v.fecha}</small></td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
